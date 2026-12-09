@@ -3,189 +3,257 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Հրավիրատոմս — Արամ և Անի</title>
+  <title>Հասանելի օբյեկտների որոնում</title>
   <style>
-    :root {
-      --bg: #faf7f2;
-      --card: #ffffff;
-      --primary: #8c6d46;
-      --text: #2c2623;
-      --muted: #6e655f;
-      --border: #e6dfd5;
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f4f6f9; color: #1f2937; }
+    .container { max-width: 680px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .header-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    h1 { font-size: 19px; margin: 0; }
+    .refresh-btn {
+      width: auto; padding: 8px 12px; font-size: 13px; background: #4b5563;
+      color: #fff; border: none; border-radius: 8px; cursor: pointer; white-space: nowrap;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 20px 14px;
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .field { flex: 1; min-width: 140px; }
+    label { display: block; font-size: 13px; color: #4b5563; margin-bottom: 4px; }
+    input, select, button.main-btn {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 15px;
     }
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.06);
+    button.main-btn { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    button.secondary {
+      width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 15px;
+      background: #0f766e; color: #fff; border: none; font-weight: bold; cursor: pointer;
     }
-    .hero {
-      background: linear-gradient(135deg, #efe7dc 0%, #f8f4ee 100%);
-      text-align: center;
-      padding: 44px 24px 36px;
-      border-bottom: 1px solid var(--border);
+    .obj-card {
+      border-left: 4px solid #2563eb; padding: 12px 14px; margin-bottom: 10px;
+      background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     }
-    .tag {
-      font-size: 12px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--primary);
-      font-weight: 600;
+    .meta { font-size: 13px; color: #4b5563; margin: 6px 0; }
+    .desc { margin: 8px 0 12px; line-height: 1.45; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .map-link {
+      display: inline-block; text-decoration: none; background: #16a34a; color: #fff;
+      padding: 8px 12px; border-radius: 6px; font-size: 14px; font-weight: bold;
     }
-    h1 {
-      font-size: 32px;
-      margin: 12px 0 8px;
-      font-weight: 700;
-      color: var(--text);
+    .route-link {
+      display: inline-block; text-decoration: none; background: #1d4ed8; color: #fff;
+      padding: 8px 12px; border-radius: 6px; font-size: 14px; font-weight: bold;
     }
-    .subtitle { color: var(--muted); font-size: 15px; }
-    .section { padding: 26px 24px; border-bottom: 1px solid var(--border); }
-    .section:last-child { border-bottom: none; }
-    .countdown {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      text-align: center;
-      margin-top: 12px;
-    }
-    .time-box {
-      background: var(--bg);
-      padding: 12px 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .time-box span { display: block; font-size: 20px; font-weight: 700; color: var(--primary); }
-    .time-box small { font-size: 11px; color: var(--muted); }
-    .event-item { margin-bottom: 16px; }
-    .event-item:last-child { margin-bottom: 0; }
-    .event-time { font-weight: 700; color: var(--primary); font-size: 14px; }
-    .event-title { font-weight: 600; font-size: 16px; }
-    .event-loc { font-size: 14px; color: var(--muted); }
-    .btn {
-      display: inline-block;
-      width: 100%;
-      text-align: center;
-      padding: 13px 18px;
-      border-radius: 12px;
-      border: none;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 600;
-      font-size: 15px;
-      text-decoration: none;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-    .btn-outline {
-      background: transparent;
-      color: var(--primary);
-      border: 1px solid var(--primary);
-    }
-    input, select {
-      width: 100%;
-      padding: 12px;
-      margin-top: 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 15px;
-      background: var(--bg);
-    }
-    .status-msg {
-      margin-top: 12px;
-      font-size: 14px;
-      color: #2e7d32;
-      font-weight: 600;
-      display: none;
-      text-align: center;
-    }
+    .status-msg { font-size: 13px; color: #374151; margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="hero">
-      <div class="tag">Հարսանյաց Հրավեր</div>
-      <h1>Արամ և Անի</h1>
-      <p class="subtitle">Սիրով հրավիրում ենք կիսելու մեր կյանքի ամենակարևոր օրը</p>
-      <p style="margin-top:14px; font-weight:600; color:var(--primary);">20 Հունիսի, 2027</p>
+    <div class="card">
+      <div class="header-row">
+        <h1>Օբյեկտների որոնում ըստ միջոցի</h1>
+        <button type="button" class="refresh-btn" id="refreshBtn">Թարմացնել տվյալները</button>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="userLat">Քո լայնությունը (Lat / X)</label>
+          <input id="userLat" type="number" step="any" placeholder="Օրինակ՝ 40.1540" />
+        </div>
+        <div class="field">
+          <label for="userLng">Քո երկայնությունը (Lng / Y)</label>
+          <input id="userLng" type="number" step="any" placeholder="Օրինակ՝ 44.0380" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <button type="button" class="secondary" id="gpsBtn">Վերցնել իմ GPS տեղադիրքը</button>
+        </div>
+        <div class="field">
+          <label for="unitSelect">Ընտրիր միջոցը</label>
+          <select id="unitSelect"></select>
+        </div>
+      </div>
+
+      <button type="button" class="main-btn" id="searchBtn">Ցույց տալ հասանելի օբյեկտները</button>
+      <div class="status-msg" id="statusMsg"></div>
     </div>
 
-    <div class="section">
-      <div class="tag" style="text-align:center;">Մնացել է</div>
-      <div class="countdown" id="countdown">
-        <div class="time-box"><span id="days">00</span><small>Օր</small></div>
-        <div class="time-box"><span id="hours">00</span><small>Ժամ</small></div>
-        <div class="time-box"><span id="minutes">00</span><small>Րոպե</small></div>
-        <div class="time-box"><span id="seconds">00</span><small>Վրկ</small></div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="tag" style="margin-bottom:14px;">Օրվա ծրագիր</div>
-      <div class="event-item">
-        <div class="event-time">14:30</div>
-        <div class="event-title">Պսակադրության արարողություն</div>
-        <div class="event-loc">Սուրբ Հռիփսիմե եկեղեցի, Վաղարշապատ</div>
-      </div>
-      <div class="event-item">
-        <div class="event-time">17:30</div>
-        <div class="event-title">Տոնական խնջույք</div>
-        <div class="event-loc">«Ֆլորենս» ռեստորանային համալիր, Երևան</div>
-      </div>
-      <a class="btn btn-outline" href="https://maps.google.com/?q=Yerevan" target="_blank">Բացել քարտեզի վրա</a>
-    </div>
-
-    <div class="section">
-      <div class="tag">Հաստատել ներկայությունը</div>
-      <form id="rsvpForm">
-        <input type="text" id="guestName" placeholder="Ձեր անունը և ազգանունը" required />
-        <select id="attendance">
-          <option value="Կգամ սիրով">Կգամ սիրով</option>
-          <option value="Ցավոք չեմ կարող գալ">Ցավոք չեմ կարող գալ</option>
-        </select>
-        <input type="number" id="guestCount" min="1" max="10" value="1" placeholder="Հյուրերի քանակ" />
-        <button type="submit" class="btn">Ուղարկել հաստատումը</button>
-        <div class="status-msg" id="statusMsg">Շնորհակալություն, Ձեր պատասխանը գրանցվեց։</div>
-      </form>
-    </div>
+    <div id="results"></div>
   </div>
 
   <script>
-    // Միջոցառման ամսաթիվը (փոխիր ըստ պատվերի)
-    const eventDate = new Date("2027-06-20T14:30:00").getTime();
+    // Տեղադրիր քո Google Apps Script Web App հղումը այստեղ
+    const API_URL = "https://script.google.com/macros/s/AKfycbwwouBGPcc92UsqK_1hhWKSXk5ecahLCacSQ6l6CnAICzyLdC70yAtyTjCW1rmQ--fx8g/exec";
 
-    setInterval(() => {
-      const now = new Date().getTime();
-      const diff = Math.max(0, eventDate - now);
-      document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
-      document.getElementById("hours").innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      document.getElementById("minutes").innerText = Math.floor((diff / 1000 / 60) % 60);
-      document.getElementById("seconds").innerText = Math.floor((diff / 1000) % 60);
-    }, 1000);
+    const DEMO_DATA = {
+      units: [
+        { unit_id: "U-1", unit_name: "Միջոց 1", radius_km: 10 },
+        { unit_id: "U-2", unit_name: "Միջոց 2", radius_km: 15 },
+        { unit_id: "U-3", unit_name: "Միջոց 3", radius_km: 25 }
+      ],
+      objects: [
+        {
+          id: "OBJ-1",
+          title: "Տուն №1",
+          lat: 40.1545,
+          lng: 44.0382,
+          description: "2 հարկանի բնակելի տուն, բակով և հարմար մուտքով",
+          status: "Active"
+        },
+        {
+          id: "OBJ-2",
+          title: "Առևտրային կետ №2",
+          lat: 40.2100,
+          lng: 44.1400,
+          description: "Առանձին շինություն՝ ճանապարհի եզրին",
+          status: "Active"
+        },
+        {
+          id: "OBJ-3",
+          title: "Տուն №3",
+          lat: 40.3500,
+          lng: 44.2800,
+          description: "Հեռավոր օբյեկտ՝ հանգիստ գոտում",
+          status: "Active"
+        }
+      ]
+    };
 
-    document.getElementById("rsvpForm").addEventListener("submit", function(e) {
-      e.preventDefault();
-      const name = document.getElementById("guestName").value;
-      const status = document.getElementById("attendance").value;
-      const count = document.getElementById("guestCount").value;
+    let appData = DEMO_DATA;
 
-      // Կարող ես միացնել WhatsApp կամ Telegram հղման, օրինակ՝
-      // const msg = encodeURIComponent(`Հրավիրատոմսի պատասխան.\nԱնուն՝ ${name}\nԿարգավիճակ՝ ${status}\nՔանակ՝ ${count}`);
-      // window.open(`https://wa.me/37499000000?text=${msg}`, "_blank");
+    function getDistanceKm(lat1, lon1, lat2, lon2) {
+      const toRad = deg => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
 
-      document.getElementById("statusMsg").style.display = "block";
-      this.reset();
+    function populateUnits(units) {
+      const select = document.getElementById("unitSelect");
+      const prevVal = select.value;
+      select.innerHTML = "";
+      units.forEach(u => {
+        const opt = document.createElement("option");
+        opt.value = u.radius_km;
+        opt.textContent = `${u.unit_name} (հասանելիության գոտի՝ ${u.radius_km} կմ)`;
+        select.appendChild(opt);
+      });
+      if (prevVal) {
+        const exists = Array.from(select.options).some(o => o.value === prevVal);
+        if (exists) select.value = prevVal;
+      }
+    }
+
+    async function loadData(isManualRefresh = false) {
+      const statusEl = document.getElementById("statusMsg");
+      if (!API_URL) {
+        populateUnits(appData.units);
+        statusEl.textContent = isManualRefresh
+          ? "Ցուցադրական տվյալները թարմացվեցին։"
+          : "Աշխատում է ցուցադրական տվյալներով (կարող ես կապել Google Sheets-ը)։";
+        return;
+      }
+      try {
+        statusEl.textContent = "Թարմացվում են տվյալները Google Sheets-ից...";
+        const res = await fetch(`${API_URL}?t=${Date.now()}`);
+        const json = await res.json();
+        if (json.ok) {
+          appData = json;
+          populateUnits(appData.units);
+          statusEl.textContent = "Տվյալները թարմացված են։";
+        }
+      } catch (err) {
+        populateUnits(appData.units);
+        statusEl.textContent = "Չհաջողվեց թարմացնել աղյուսակից, օգտագործվում են առկա տվյալները։";
+      }
+    }
+
+    function renderResults() {
+      const uLat = parseFloat(document.getElementById("userLat").value);
+      const uLng = parseFloat(document.getElementById("userLng").value);
+      const maxRadius = parseFloat(document.getElementById("unitSelect").value);
+      const resultsEl = document.getElementById("results");
+      const statusEl = document.getElementById("statusMsg");
+
+      if (isNaN(uLat) || isNaN(uLng)) {
+        statusEl.textContent = "Խնդրում եմ մուտքագրել ճիշտ լայնություն և երկայնություն կամ սեղմել GPS կոճակը։";
+        return;
+      }
+
+      const matches = (appData.objects || [])
+        .map(obj => {
+          const oLat = parseFloat(obj.lat);
+          const oLng = parseFloat(obj.lng);
+          if (isNaN(oLat) || isNaN(oLng)) return null;
+          const dist = getDistanceKm(uLat, uLng, oLat, oLng);
+          return { ...obj, lat: oLat, lng: oLng, distance: dist };
+        })
+        .filter(item => item && item.distance <= maxRadius)
+        .sort((a, b) => a.distance - b.distance);
+
+      resultsEl.innerHTML = "";
+      statusEl.textContent = `Գտնվել է ${matches.length} օբյեկտ՝ ${maxRadius} կմ շառավղում։`;
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML = `<div class="card">Ընտրված միջոցի հասանելիության գոտում (${maxRadius} կմ) օբյեկտներ չեն գտնվել։</div>`;
+        return;
+      }
+
+      matches.forEach(item => {
+        const pinUrl = `https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}`;
+        const routeUrl = `https://www.google.com/maps/dir/?api=1&origin=${uLat},${uLng}&destination=${item.lat},${item.lng}`;
+
+        const div = document.createElement("div");
+        div.className = "obj-card";
+        div.innerHTML = `
+          <strong>${item.title || "Օբյեկտ"}</strong>
+          <div class="meta">Հեռավորություն՝ <b>${item.distance.toFixed(2)} կմ</b> | Կոորդինատներ՝ ${item.lat}, ${item.lng}</div>
+          <div class="desc">${item.description || ""}</div>
+          <div class="actions">
+            <a class="map-link" href="${pinUrl}" target="_blank" rel="noopener">Նշել տեղը քարտեզում</a>
+            <a class="route-link" href="${routeUrl}" target="_blank" rel="noopener">Երթուղի Google Maps-ով</a>
+          </div>
+        `;
+        resultsEl.appendChild(div);
+      });
+    }
+
+    document.getElementById("gpsBtn").addEventListener("click", () => {
+      const statusEl = document.getElementById("statusMsg");
+      if (!navigator.geolocation) {
+        statusEl.textContent = "Այս բրաուզերը չի աջակցում GPS տեղորոշումը։";
+        return;
+      }
+      statusEl.textContent = "Որոշվում է քո ընթացիկ տեղադիրքը...";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          document.getElementById("userLat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("userLng").value = pos.coords.longitude.toFixed(6);
+          statusEl.textContent = "Տեղադիրքը ստացվեց։";
+        },
+        () => {
+          statusEl.textContent = "Թույլտվություն չտրվեց կամ GPS-ը անջատված է։ Կարող ես գրել կոորդինատները ձեռքով։";
+        }
+      );
     });
+
+    document.getElementById("searchBtn").addEventListener("click", renderResults);
+
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      await loadData(true);
+      const hasLat = document.getElementById("userLat").value !== "";
+      const hasLng = document.getElementById("userLng").value !== "";
+      if (hasLat && hasLng) {
+        renderResults();
+      }
+    });
+
+    loadData();
   </script>
 </body>
 </html>
