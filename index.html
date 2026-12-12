@@ -120,6 +120,17 @@
 
     let appData = DEMO_DATA;
 
+    // Մաքրում է կոորդինատը բացատներից ու հատուկ սիմվոլներից և դարձնում ճշգրիտ թիվ
+    function parseCoord(val) {
+      if (typeof val === "number") return val;
+      if (val === null || val === undefined) return NaN;
+      const cleaned = String(val)
+        .replace(/[\s\u00A0\u200B-\u200D\uFEFF]/g, "") // հեռացնում է բոլոր բացատները
+        .replace(/[,․։]/g, ".") // ցանկացած ստորակետ կամ հայկական/այլ կետ դարձնում է .
+        .replace(/[^0-9.\-]/g, ""); // թողնում է միայն թվերը, կետը և մինուսը
+      return parseFloat(cleaned);
+    }
+
     function getDistanceKm(lat1, lon1, lat2, lon2) {
       const toRad = deg => (deg * Math.PI) / 180;
       const R = 6371;
@@ -174,51 +185,133 @@
     }
 
     function renderResults() {
-      const uLat = parseFloat(document.getElementById("userLat").value);
-      const uLng = parseFloat(document.getElementById("userLng").value);
-      const maxRadius = parseFloat(document.getElementById("unitSelect").value);
+      const uLat = parseCoord(document.getElementById("userLat")?.value);
+      const uLng = parseCoord(document.getElementById("userLng")?.value);
+      const maxRadius = parseCoord(document.getElementById("unitSelect")?.value);
+
       const resultsEl = document.getElementById("results");
       const statusEl = document.getElementById("statusMsg");
 
-      if (isNaN(uLat) || isNaN(uLng)) {
-        statusEl.textContent = "Խնդրում եմ մուտքագրել ճիշտ լայնություն և երկայնություն կամ սեղմել GPS կոճակը։";
+      if (!resultsEl || !statusEl) {
+        console.error("Չեն գտնվել results կամ statusMsg տարրերը։");
         return;
       }
 
-      const matches = (appData.objects || [])
+      if (
+        !Number.isFinite(uLat) ||
+        !Number.isFinite(uLng) ||
+        uLat < -90 || uLat > 90 ||
+        uLng < -180 || uLng > 180
+      ) {
+        statusEl.textContent =
+          "Խնդրում եմ մուտքագրել ճիշտ լայնություն և երկայնություն կամ սեղմել GPS կոճակը։";
+        resultsEl.replaceChildren();
+        return;
+      }
+
+      if (!Number.isFinite(maxRadius) || maxRadius <= 0) {
+        statusEl.textContent = "Խնդրում եմ ընտրել ճիշտ որոնման շառավիղը։";
+        resultsEl.replaceChildren();
+        return;
+      }
+
+      if (!Array.isArray(appData?.objects)) {
+        statusEl.textContent = "Օբյեկտների տվյալները հասանելի չեն։";
+        resultsEl.replaceChildren();
+        return;
+      }
+
+      const matches = appData.objects
         .map(obj => {
-          const oLat = parseFloat(obj.lat);
-          const oLng = parseFloat(obj.lng);
-          if (isNaN(oLat) || isNaN(oLng)) return null;
+          const oLat = parseCoord(obj.lat);
+          const oLng = parseCoord(obj.lng);
+
+          if (
+            !Number.isFinite(oLat) ||
+            !Number.isFinite(oLng) ||
+            oLat < -90 || oLat > 90 ||
+            oLng < -180 || oLng > 180
+          ) {
+            return null;
+          }
+
           const dist = getDistanceKm(uLat, uLng, oLat, oLng);
-          return { ...obj, lat: oLat, lng: oLng, distance: dist };
+
+          if (!Number.isFinite(dist) || dist < 0) {
+            return null;
+          }
+
+          return {
+            ...obj,
+            lat: oLat,
+            lng: oLng,
+            distance: dist
+          };
         })
-        .filter(item => item && item.distance <= maxRadius)
+        .filter(item => item !== null && item.distance <= maxRadius)
         .sort((a, b) => a.distance - b.distance);
 
-      resultsEl.innerHTML = "";
-      statusEl.textContent = `Գտնվել է ${matches.length} օբյեկտ՝ ${maxRadius} կմ շառավղում։`;
+      resultsEl.replaceChildren();
+
+      statusEl.textContent =
+        `Գտնվել է ${matches.length} օբյեկտ՝ ${maxRadius} կմ շառավղում։`;
 
       if (matches.length === 0) {
-        resultsEl.innerHTML = `<div class="card">Ընտրված միջոցի հասանելիության գոտում (${maxRadius} կմ) օբյեկտներ չեն գտնվել։</div>`;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.textContent =
+          `Ընտրված ${maxRadius} կմ շառավղում օբյեկտներ չեն գտնվել։`;
+        resultsEl.appendChild(card);
         return;
       }
 
       matches.forEach(item => {
-        const pinUrl = `https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}`;
-        const routeUrl = `https://www.google.com/maps/dir/?api=1&origin=${uLat},${uLng}&destination=${item.lat},${item.lng}`;
+        const latStr = item.lat.toFixed(6);
+        const lngStr = item.lng.toFixed(6);
+        const uLatStr = uLat.toFixed(6);
+        const uLngStr = uLng.toFixed(6);
+
+        // Google Maps հղում
+        const pinUrl = `https://www.google.com/maps?q=${latStr},${lngStr}`;
+
+        // Երթուղու հղում
+        const routeUrl = `https://www.google.com/maps/dir/?api=1&origin=${uLatStr},${uLngStr}&destination=${latStr},${lngStr}`;
 
         const div = document.createElement("div");
         div.className = "obj-card";
-        div.innerHTML = `
-          <strong>${item.title || "Օբյեկտ"}</strong>
-          <div class="meta">Հեռավորություն՝ <b>${item.distance.toFixed(2)} կմ</b> | Կոորդինատներ՝ ${item.lat}, ${item.lng}</div>
-          <div class="desc">${item.description || ""}</div>
-          <div class="actions">
-            <a class="map-link" href="${pinUrl}" target="_blank" rel="noopener">Նշել տեղը քարտեզում</a>
-            <a class="route-link" href="${routeUrl}" target="_blank" rel="noopener">Երթուղի Google Maps-ով</a>
-          </div>
-        `;
+
+        const title = document.createElement("strong");
+        title.textContent = item.title || "Օբյեկտ";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent =
+          `Հեռավորություն՝ ${item.distance.toFixed(2)} կմ | ` +
+          `Կոորդինատներ՝ ${latStr}, ${lngStr}`;
+
+        const desc = document.createElement("div");
+        desc.className = "desc";
+        desc.textContent = item.description || "";
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const mapLink = document.createElement("a");
+        mapLink.className = "map-link";
+        mapLink.href = pinUrl;
+        mapLink.target = "_blank";
+        mapLink.rel = "noopener noreferrer";
+        mapLink.textContent = "Նշել տեղը քարտեզում";
+
+        const routeLink = document.createElement("a");
+        routeLink.className = "route-link";
+        routeLink.href = routeUrl;
+        routeLink.target = "_blank";
+        routeLink.rel = "noopener noreferrer";
+        routeLink.textContent = "Երթուղի Google Maps-ով";
+
+        actions.append(mapLink, routeLink);
+        div.append(title, meta, desc, actions);
         resultsEl.appendChild(div);
       });
     }
